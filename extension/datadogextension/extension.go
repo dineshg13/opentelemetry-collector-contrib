@@ -32,6 +32,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-collector-contrib/extension/datadogextension/internal/payload"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/pkg/datadog/agentcomponents"
 	datadogconfig "github.com/open-telemetry/opentelemetry-collector-contrib/pkg/datadog/config"
+	"github.com/open-telemetry/opentelemetry-collector-contrib/pkg/datadog/productproxy"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/pkg/datadog/remoteconfig"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/pkg/datadog/sdk"
 )
@@ -443,6 +444,10 @@ func newExtension(
 			}
 			routes = append(routes, rc.Route())
 		}
+		routes = append(routes, productproxy.Routes(cfg.Products, productproxy.Settings{
+			APIKey: cfg.API.Key, Site: cfg.API.Site, Hostname: host.SourceIdentifier.Primary,
+			Client: cfg.ClientConfig, Extension: set,
+		})...)
 		var err error
 		sdkListener, err = sdk.New(set, cfg.sdkConfig(), routes...)
 		if err != nil {
